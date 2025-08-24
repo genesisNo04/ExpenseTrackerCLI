@@ -9,8 +9,13 @@
   "amount" : 150.1,
   "createdAt" : "2025-08-23T21:11:46.9636979"
 }, {
-  "id" : 3,
-  "description" : "buy electronic",
-  "amount" : 700.5,
-  "createdAt" : "2025-08-23T21:12:02.5214282"
+  "id" : 4,
+  "description" : "bbq birthday party",
+  "amount" : 520.5,
+  "createdAt" : "2025-08-24T14:50:17.1853164"
+}, {
+  "id" : 5,
+  "description" : "Traveling",
+  "amount" : 1800.51,
+  "createdAt" : "2025-08-24T14:50:29.254939"
 } ]

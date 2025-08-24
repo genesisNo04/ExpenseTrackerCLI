@@ -8,6 +8,11 @@ import java.util.List;
 public class Main {
     static ExpenseService expenseService = new ExpenseService();
 
+    /**
+     * main take in the argument and check if the option are correct
+     * This is for control the main flow of the CLI app
+     * @param args
+     */
     public static void main(String[] args) {
         if (args.length == 0) {
             System.out.println("Usage: expense-tracker command --description <desc> --amount <amount>" );
@@ -29,13 +34,17 @@ public class Main {
             case "delete":
                 handleDelete(args);
                 break;
+            case "update":
+                handleUpdate(args);
+                break;
             case "help":
                 System.out.println("Available commands:");
-                System.out.println("  add --description <description> --amount <amount>    - Add an expense");
-                System.out.println("  list                                                 - List all expense");
-                System.out.println("  delete --id <id>                                     - delete an expense");
-                System.out.println("  summary --month <month>                              - total expense of a month");
-                System.out.println("  summary                                              - total expense ");
+                System.out.println("  add --description <description> --amount <amount>                 - Add an expense");
+                System.out.println("  list                                                              - List all expense");
+                System.out.println("  update --id <id> --description <description> --amount <amount>    - List all expense");
+                System.out.println("  delete --id <id>                                                  - delete an expense");
+                System.out.println("  summary --month <month>                                           - total expense of a month");
+                System.out.println("  summary                                                           - total expense ");
                 System.out.println("  help          - Show help");
                 break;
             default:
@@ -47,7 +56,6 @@ public class Main {
      * handleAddCommand take in the argument and check if the option are correct
      * If option are correct then process with checking the value for the option
      * If the value are correct then print out the current option
-     * ToDo: need to add method to add expense and persist the data
      * @param args
      */
     private static void handleAddCommand(String[] args) {
@@ -105,7 +113,6 @@ public class Main {
      * handleDelete take in the argument and check if the option are correct
      * If option are correct then process with checking the value for the option
      * If the value are correct then print out the current option
-     * ToDo: need to add method to remove expense and persist the data
      * @param args
      */
     private static void handleDelete(String[] args) {
@@ -133,21 +140,24 @@ public class Main {
             }
         }
 
-        System.out.println("Current selecting id: " + id);
+        expenseService.deleteExpense(id);
     }
 
     /**
      * handleUpdate take in the argument and check if the option are correct
      * If option are correct then process with checking the value for the option
      * If the value are correct then print out the current option
-     * ToDo: need to add method to update expense and persist the data
+     * id is require, and one of the two description or amount is required
+     * if both description or amount is not there send error
      * @param args
      */
     private static void handleUpdate(String[] args) {
         Long id = null;
+        String description = null;
+        Double amount = null;
 
         for (int i = 1; i < args.length; i++) {
-            switch (args[1]) {
+            switch (args[i]) {
                 case "--id":
                     if (i + 1 < args.length) {
                         try {
@@ -162,22 +172,60 @@ public class Main {
                         return;
                     }
                     break;
+                case "--description":
+                    if (i + 1 < args.length) {
+                        description = args[i + 1];
+                        i++;
+                    } else {
+                        System.out.println("Missing description for --description");
+                        return;
+                    }
+                    break;
+                case "--amount":
+                    if (i + 1 < args.length) {
+                        try {
+                            amount = Double.parseDouble(args[i + 1]);
+                        } catch (NumberFormatException e) {
+                            System.out.println("Error: Invalid amount for --amount");
+                            return;
+                        }
+                        i++;
+                    } else {
+                        System.out.println("Missing amount for --amount");
+                        return;
+                    }
+                    break;
                 default:
                     System.out.println("Error: there is no option: " + args[1]);
                     return;
             }
         }
 
+        if (id == null) {
+            System.out.println("Error: --id is required");
+            return;
+        }
 
+        if (description == null && amount == null) {
+            System.out.println("Error: You must provide at least one of --description or --amount");
+            return;
+        }
 
-        System.out.println("Current selecting id: " + id);
+        expenseService.updateExpense(id, description, amount);
+
+        System.out.println("Updating expense for ID: " + id);
+        if (description != null) {
+            System.out.println("New Description: " + description);
+        }
+        if (amount != null) {
+            System.out.println("New Amount: " + amount);
+        }
     }
 
     /**
      * handleSummary take in the argument and check if the option are correct
      * If option are correct then process with checking the value for the option
      * If the value are correct then print out the current option
-     * ToDo: need to add method to list all the expense by month or just all
      * @param args
      */
     private static void handleSummary(String[] args) {
@@ -228,7 +276,6 @@ public class Main {
     /**
      * handleList does not take any param
      * if user use list, print out all the current expense
-     * ToDo: need to add method to list all the expense by month or just all
      */
     private static void handleList() {
         List<Expense> currentList = expenseService.loadExpense();

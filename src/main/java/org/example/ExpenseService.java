@@ -12,10 +12,19 @@ import java.util.List;
 
 public class ExpenseService {
 
+    /**
+     * JSON file for persist data
+     */
     private static final String JSON_FILE = "expenses.json";
 
+    /**
+     * Mapper for mapping java object to json
+     */
     private static final ObjectMapper mapper;
 
+    /**
+     * Initialize the mapper for json format
+     */
     static {
         mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());
@@ -90,10 +99,13 @@ public class ExpenseService {
         if (expense == null) {
             System.out.println("Expense not found with id: " + id);
         } else {
-            if (!description.equals("")) {
+            if (!(description == null)) {
                 expense.setDescription(description);
             }
-            expense.setAmount(amount);
+
+            if (!(amount == null)) {
+                expense.setAmount(amount);
+            }
         }
 
         addList(currentList);
